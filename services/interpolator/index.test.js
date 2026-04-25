@@ -89,4 +89,144 @@ describe('interpolate', () => {
 
         expect(result).toEqual({ title: 'Barry / Barry / Barry' });
     });
+
+    test('replaces missing placeholders with an empty string', () => {
+        const template = { title: 'Hello {{{name}}} {{{missing}}}' };
+        const data = { name: 'Barry' };
+
+        const result = interpolate({ template, data });
+
+        expect(result).toEqual({ title: 'Hello Barry ' });
+    });
+
+    test('renders conditional block when value is defined', () => {
+        const template = {
+            body: 'Start {{{if paragraph2}}}<p>{{{paragraph2}}}</p>{{{endif}}} End'
+        };
+        const data = { paragraph2: 'Second paragraph' };
+
+        const result = interpolate({ template, data });
+
+        expect(result).toEqual({
+            body: 'Start <p>Second paragraph</p> End'
+        });
+    });
+
+    test('skips conditional block when value is undefined', () => {
+        const template = {
+            body: 'Start {{{if paragraph2}}}<p>{{{paragraph2}}}</p>{{{endif}}} End'
+        };
+        const data = {};
+
+        const result = interpolate({ template, data });
+
+        expect(result).toEqual({
+            body: 'Start  End'
+        });
+    });
+
+    test('skips conditional block when value is null', () => {
+        const template = {
+            body: 'Start {{{if paragraph2}}}<p>{{{paragraph2}}}</p>{{{endif}}} End'
+        };
+        const data = { paragraph2: null };
+
+        const result = interpolate({ template, data });
+
+        expect(result).toEqual({
+            body: 'Start  End'
+        });
+    });
+
+    test('renders conditional block when value is an empty string', () => {
+        const template = {
+            body: 'Start {{{if paragraph2}}}<p>{{{paragraph2}}}</p>{{{endif}}} End'
+        };
+        const data = { paragraph2: '' };
+
+        const result = interpolate({ template, data });
+
+        expect(result).toEqual({
+            body: 'Start <p></p> End'
+        });
+    });
+
+    test('renders conditional block when value is false', () => {
+        const template = {
+            body: 'Value: {{{if flag}}}{{{flag}}}{{{endif}}}'
+        };
+        const data = { flag: false };
+
+        const result = interpolate({ template, data });
+
+        expect(result).toEqual({
+            body: 'Value: false'
+        });
+    });
+
+    test('renders conditional block when value is zero', () => {
+        const template = {
+            body: 'Count: {{{if count}}}{{{count}}}{{{endif}}}'
+        };
+        const data = { count: 0 };
+
+        const result = interpolate({ template, data });
+
+        expect(result).toEqual({
+            body: 'Count: 0'
+        });
+    });
+
+    test('supports whitespace inside conditional tags', () => {
+        const template = {
+            body: 'Start {{{   if    paragraph2   }}}<p>{{{paragraph2}}}</p>{{{   endif   }}} End'
+        };
+        const data = { paragraph2: 'Second paragraph' };
+
+        const result = interpolate({ template, data });
+
+        expect(result).toEqual({
+            body: 'Start <p>Second paragraph</p> End'
+        });
+    });
+
+    test('supports multiple conditional blocks in the same string', () => {
+        const template = {
+            body: [
+                '<p>{{{paragraph1}}}</p>',
+                '{{{if paragraph2}}}<p>{{{paragraph2}}}</p>{{{endif}}}',
+                '{{{if paragraph3}}}<p>{{{paragraph3}}}</p>{{{endif}}}'
+            ].join('')
+        };
+        const data = {
+            paragraph1: 'First',
+            paragraph2: 'Second'
+        };
+
+        const result = interpolate({ template, data });
+
+        expect(result).toEqual({
+            body: '<p>First</p><p>Second</p>'
+        });
+    });
+
+    test('supports conditionals across nested objects', () => {
+        const template = {
+            letter: {
+                body: 'Hello {{{name}}}. {{{if extra}}}Extra: {{{extra}}}.{{{endif}}}'
+            }
+        };
+        const data = {
+            name: 'Barry',
+            extra: 'More detail'
+        };
+
+        const result = interpolate({ template, data });
+
+        expect(result).toEqual({
+            letter: {
+                body: 'Hello Barry. Extra: More detail.'
+            }
+        });
+    });
 });

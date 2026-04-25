@@ -24,7 +24,7 @@ function createLetterBuilder() {
             return htmlToPdfBuffer(html);
         }
         catch (err) {
-            throw new Error (`Failed to transform letter. Id: "${data.id}". Error: ${err}`)
+            throw new Error (`Failed to transform letter. Id: "${data.letterId}". Error: ${err}`)
         }
     }
 
